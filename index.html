@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رسالة لمن تحب</title>
+<meta name="claude:search" content="صفحة عربية تكتب فيها رسالة لشخص تحبه وتحصل على رابط ترسله له. من يفتح الرابط يرى ظرفًا يفتحه ويقرأ الرسالة ثم يمكنه كتابة رسالته.">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fbf1ee;--card:#fff;--ink:#3a2430;--soft:#8a6b78;--line:#ecd6d3;--accent:#b8325a;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1418;--card:#2a1d23;--ink:#f6e8ec;--soft:#bc9ca8;--line:#46303a;--accent:#f0708f;--on:#2a0d16}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1418;--card:#2a1d23;--ink:#f6e8ec;--soft:#bc9ca8;--line:#46303a;--accent:#f0708f;--on:#2a0d16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.8}
+main{max-width:28rem;margin:0 auto;padding:2rem 1rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.5rem;text-align:center}
+[hidden]{display:none!important}
+h1{margin:0 0 .5rem;font-size:1.5rem}
+p{color:var(--soft);margin:.5rem 0}
+input,textarea{width:100%;margin:.4rem 0;padding:.8rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.8rem}
+button{width:100%;margin-top:.6rem;padding:.8rem;font:inherit;font-weight:700;border:1px solid var(--accent);border-radius:2rem;background:var(--accent);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--accent)}
+.big{font-size:4rem}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:1.25rem}
+</style>
+</head>
+<body>
+<main>
+<section id="write">
+<h1>اكتب رسالة لمن تحب 💌</h1>
+<p>اكتبها، وخذ الرابط، وأرسله له.</p>
+<input id="to" maxlength="30" placeholder="إلى مين؟">
+<textarea id="msg" rows="6" maxlength="500" placeholder="رسالتك…"></textarea>
+<input id="from" maxlength="30" placeholder="من مين؟ (اختياري)">
+<button id="make">سوّ الرابط</button>
+<p id="err" role="status"></p>
+<div id="out" hidden>
+<textarea id="link" rows="3" readonly dir="ltr"></textarea>
+<button id="copy">انسخ الرابط</button>
+<p>أي شخص معه الرابط يقدر يقرأ الرسالة.</p>
+</div>
+</section>
+<section id="env" hidden>
+<div class="big">💌</div>
+<h1 id="hello"></h1>
+<button id="open">افتح الرسالة</button>
+</section>
+<section id="read" hidden>
+<h1 id="dear"></h1>
+<p id="text"></p>
+<p id="sign"></p>
+<hr style="border:0;border-top:1px solid var(--line)">
+<p>تبي تسوي رسالة مثل هذي لأحد تحبه؟</p>
+<button id="yes">إيه، أبي 💗</button>
+<button id="no" class="alt">لا، شكرًا</button>
+<p id="bye" hidden>حياك، ونتمنى لك يومًا حلوًا 🌷</p>
+</section>
+</main>
+<script>
+const BASE=location.href.split("#")[0];
+const $=id=>document.getElementById(id);
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=+$/,"").replace(/-/g,"+").replace(/\+/g,"-a").replace(/\//g,"-b");
+const dec=s=>{const b=s.replace(/-a/g,"+").replace(/-b/g,"/");return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))};
+const show=id=>["write","env","read"].forEach(x=>$(x).hidden=x!==id);
+let data;
+function route(){
+  const h=location.hash.slice(1);
+  if(!h.startsWith("m-")){show("write");return}
+  try{data=dec(h.slice(2))}catch(e){show("write");$("err").textContent="الرابط ناقص أو خربان. اطلب من المرسل يرسله مرة ثانية.";return}
+  $("hello").textContent="وصلتك رسالة يا "+data.t;
+  $("bye").hidden=true;
+  show("env");
+}
+$("make").onclick=()=>{
+  const t=$("to").value.trim(),m=$("msg").value.trim(),f=$("from").value.trim();
+  if(!t||!m){$("err").textContent="اكتب الاسم والرسالة أول.";return}
+  $("err").textContent="";
+  $("link").value=BASE+"#m-"+enc({t,m,f});
+  $("out").hidden=false;
+  $("copy").textContent="انسخ الرابط";
+};
+["to","msg","from"].forEach(i=>$(i).oninput=()=>$("out").hidden=true);
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("link").value);$("copy").textContent="انتسخ ✓"}
+  catch(e){$("link").select();$("copy").textContent="حدّدته لك، انسخه من القائمة"}
+};
+$("open").onclick=()=>{
+  $("dear").textContent="يا "+data.t;
+  $("text").textContent=data.m;
+  $("sign").textContent=data.f?"من: "+data.f:"";
+  show("read");
+};
+$("yes").onclick=()=>{
+  ["to","msg","from"].forEach(i=>$(i).value="");
+  $("out").hidden=true;
+  try{history.replaceState(null,"","#new")}catch(e){}
+  show("write");scrollTo(0,0);
+};
+$("no").onclick=()=>$("bye").hidden=false;
+addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
